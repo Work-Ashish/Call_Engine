@@ -23,9 +23,13 @@ router.post('/schedule-interview', async (req, res) => {
         // Support both 'candidate_name' (n8n standard) and 'name'
         const finalName = candidate_name || name;
 
-        if (!finalName || !email || !phone || !questions || !Array.isArray(questions)) {
-            return res.status(400).json({ error: 'Missing required fields (candidate_name, email, phone, job_role, questions array)' });
-        }
+        console.log('DEBUG: Received /schedule-interview body:', JSON.stringify(req.body, null, 2));
+
+        if (!finalName) return res.status(400).json({ error: 'Missing field: candidate_name' });
+        if (!email) return res.status(400).json({ error: 'Missing field: email' });
+        if (!phone) return res.status(400).json({ error: 'Missing field: phone' });
+        if (!questions) return res.status(400).json({ error: 'Missing field: questions' });
+        if (!Array.isArray(questions)) return res.status(400).json({ error: `Invalid field: questions must be an array, received ${typeof questions}` });
 
         // Use Scheduler Service for logic
         const interview = await schedulerService.scheduleInterview({
