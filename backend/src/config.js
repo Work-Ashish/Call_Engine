@@ -8,7 +8,7 @@ const requiredEnv = [
   'TWILIO_PHONE_NUMBER',
   'ELEVENLABS_API_KEY',
   'ELEVENLABS_VOICE_ID',
-  'OPENAI_API_KEY',
+  'ANTHROPIC_API_KEY',
   'N8N_RESULT_WEBHOOK'
 ];
 
@@ -32,8 +32,8 @@ module.exports = {
     voiceId: process.env.ELEVENLABS_VOICE_ID
   },
   llm: {
-    apiKey: process.env.OPENAI_API_KEY,
-    model: process.env.LLM_MODEL || 'gpt-4'
+    apiKey: process.env.ANTHROPIC_API_KEY,
+    model: process.env.LLM_MODEL || 'claude-3-opus-20240229'
   },
   n8n: {
     webhookUrl: process.env.N8N_RESULT_WEBHOOK

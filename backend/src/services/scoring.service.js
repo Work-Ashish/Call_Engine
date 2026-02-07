@@ -33,28 +33,35 @@ async function scoreInterview(interview) {
             .replace('{{TRANSCRIPT}}', transcriptText)
             .replace('{{JOB_ROLE}}', interview.job_role || 'General Role');
 
-        // 3. Call LLM (OpenAI)
+        // 3. Call LLM (Anthropic Claude)
         const response = await axios.post(
-            'https://api.openai.com/v1/chat/completions',
+            'https://api.anthropic.com/v1/messages',
             {
                 model: config.llm.model,
+                max_tokens: 1024,
+                system: "You are a specialized AI interviewer scoring backend. Respond ONLY with valid JSON.",
                 messages: [
-                    { role: 'system', content: "You are a specialized AI interviewer scoring backend." },
                     { role: 'user', content: prompt }
-                ],
-                temperature: 0.3,
-                response_format: { type: "json_object" } // Force JSON
+                ]
             },
             {
                 headers: {
-                    'Authorization': `Bearer ${config.llm.apiKey}`,
-                    'Content-Type': 'application/json'
+                    'x-api-key': config.llm.apiKey,
+                    'anthropic-version': '2023-06-01',
+                    'content-type': 'application/json'
                 },
                 timeout: 30000 // 30s timeout for LLM
             }
         );
 
-        const result = JSON.parse(response.data.choices[0].message.content);
+        let content = response.data.content[0].text;
+
+        // Extract JSON if wrapped in markdown
+        if (content.includes('```json')) {
+            content = content.replace(/```json\n?|\n?```/g, '');
+        }
+
+        const result = JSON.parse(content);
         return result;
 
     } catch (error) {
